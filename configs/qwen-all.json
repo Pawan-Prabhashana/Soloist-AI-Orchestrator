@@ -1,0 +1,72 @@
+{
+  "models": [
+    {
+      "name": "qwen3.5-0.8b",
+      "params_b": 0.8,
+      "base_url": "http://127.0.0.1:8081/v1",
+      "extra_body": {
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "top_p": 0.8,
+        "top_k": 20,
+        "samplers": [
+          "top_k",
+          "top_p",
+          "temperature"
+        ]
+      }
+    },
+    {
+      "name": "qwen3.5-2b",
+      "params_b": 2.0,
+      "base_url": "http://127.0.0.1:8082/v1",
+      "extra_body": {
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "top_p": 0.8,
+        "top_k": 20,
+        "samplers": [
+          "top_k",
+          "top_p",
+          "temperature"
+        ]
+      }
+    },
+    {
+      "name": "qwen3.5-4b",
+      "params_b": 4.0,
+      "base_url": "http://127.0.0.1:8083/v1",
+      "extra_body": {
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "top_p": 0.8,
+        "top_k": 20,
+        "samplers": [
+          "top_k",
+          "top_p",
+          "temperature"
+        ]
+      }
+    },
+    {
+      "name": "qwen3.5-9b",
+      "params_b": 9.0,
+      "base_url": "http://127.0.0.1:8084/v1",
+      "extra_body": {
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "top_p": 0.8,
+        "top_k": 20,
+        "samplers": [
+          "top_k",
+          "top_p",
+          "temperature"
+        ]
+      }
+    }
+  ]
+}

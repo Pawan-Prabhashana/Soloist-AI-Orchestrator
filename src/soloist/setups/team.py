@@ -25,8 +25,11 @@ PLANNER = (
     "cannot be split, give one part containing the whole task.\n"
     "Reply with only a JSON list of strings."
 )
-EXAMPLE_TASK = "Task:\nWho was born first, Ada Lovelace or Alan Turing, and what is 15% of 80?"
-EXAMPLE_PLAN = '["When was Ada Lovelace born?", "When was Alan Turing born?", "What is 15% of 80?"]'
+# the example copies every fact into its part: planners that shorten the parts lose the task
+_PENS = "A shop sells pens at $2 and pads at $3. Nimal buys 4 pens and 2 pads. What does he pay?"
+_TANK = "A tank holds 90 litres and leaks 6 litres an hour. How many hours until it is empty?"
+EXAMPLE_TASK = f"Task:\nAnswer both questions.\n\nQuestion 1: {_PENS}\n\nQuestion 2: {_TANK}"
+EXAMPLE_PLAN = json.dumps([_PENS, _TANK])
 WORKER = (
     "You are one worker on a team. Solve only the part you are given. Always write your working "
     "first, one short line per step, then state the result."

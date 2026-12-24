@@ -15,13 +15,14 @@ SYSTEM = (
     "You are a careful problem solver. Always write your working first, one short line per step. "
     "Give the final answer only after the working."
 )
+CODER = "You are a careful Python programmer. Reply with only the code, no explanation."
 SAMPLE_TEMPERATURE = 0.7
-MAX_TOKENS = {"number": 400, "numbers": 900, "span": 250, "code": 400}
+MAX_TOKENS = {"number": 600, "numbers": 1200, "span": 250, "code": 400}
 
 
 def solver_messages(task: Task) -> Messages:
     return [
-        {"role": "system", "content": SYSTEM},
+        {"role": "system", "content": CODER if task.kind == "code" else SYSTEM},
         {"role": "user", "content": question_text(task)},
     ]
 

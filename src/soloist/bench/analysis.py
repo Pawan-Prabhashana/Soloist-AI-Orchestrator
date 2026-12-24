@@ -179,10 +179,12 @@ def bootstrap(
     return float(statistic(values)), float(low), float(high)
 
 
-def structure_effect(table: pd.DataFrame, model: str, setup: str = "team") -> dict[str, float]:
+def structure_effect(
+    table: pd.DataFrame, model: str, setup: str = "team", metric: str = "correct"
+) -> dict[str, float]:
     """How much more a team gains on a bundle than on the chain made of the same questions."""
     part = table[(table["model"] == model) & (table["setup"] == setup)].copy()
-    part["gain"] = part["correct"] - part["matched_correct"]
+    part["gain"] = part[metric] - part[f"matched_{metric}"]
     part["pair"] = part["task"].str.split("-").str[1]
     wide = part[part["family"].isin(["bundle", "chain"])].pivot(
         index="pair", columns="family", values="gain"

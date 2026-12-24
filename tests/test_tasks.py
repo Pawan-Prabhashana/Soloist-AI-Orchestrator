@@ -73,6 +73,7 @@ def test_visible_check_only_uses_the_test_in_the_prompt():
     assert visible_check(task, wrong) is True
     assert grade(task, wrong) == 0
     assert visible_check(Task("t", "gsm8k", "", 1.0), 1.0) is None
+    assert visible_check(Task("t", "ask", "", None, "code"), wrong) is None
 
 
 def _pool():

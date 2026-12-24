@@ -117,7 +117,7 @@ def partial_credit(task: Task, answer: Any) -> float:
 
 def visible_check(task: Task, answer: Any) -> bool | None:
     """Run the one example test the prompt already shows. None when a task has no such check."""
-    if task.kind != "code":
+    if task.kind != "code" or not task.meta.get("visible_tests"):
         return None
     if answer is None:
         return False

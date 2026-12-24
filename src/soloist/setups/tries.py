@@ -17,7 +17,7 @@ from soloist.tasks.answers import extract, majority, visible_check
 from soloist.types import Outcome, Task
 
 
-def run_tries(task: Task, session: Session, n: int = 5, should_stop=never_stop) -> Outcome:
+def run_tries(task: Task, session: Session, n: int = 4, should_stop=never_stop) -> Outcome:
     """Sample up to n answers. `should_stop(votes, runner_up, taken, n)` can end it early.
 
     Code cannot be voted on by comparing strings, so for coding tasks the first attempt that

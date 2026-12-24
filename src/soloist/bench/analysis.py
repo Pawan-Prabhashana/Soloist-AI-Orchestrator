@@ -32,6 +32,7 @@ _KINDS = {
 @dataclass(frozen=True)
 class Replay:
     correct: float
+    partial: float
     cost: float
     tries: int
     agreement: float
@@ -81,16 +82,23 @@ def replay_tries(
         if stop(votes, runner_up, len(answers), limit):
             break
     correct = steps[winner]["correct"] if winner is not None else 0.0
-    return Replay(correct, spent, len(answers), votes / len(answers) if votes else 0.0)
+    partial = steps[winner].get("partial", correct) if winner is not None else 0.0
+    return Replay(correct, partial, spent, len(answers), votes / len(answers) if votes else 0.0)
 
 
 def index_runs(runs: Iterable[Run]) -> dict[tuple[str, str], dict[str, Run]]:
-    """(task, model) -> setup -> run, keeping only questions that went through every setup."""
+    """(task, model) -> setup -> run.
+
+    A question is kept only when it went through every setup its model was tested with, so all
+    setups of a model are always compared on the same questions.
+    """
     table: dict[tuple[str, str], dict[str, Run]] = {}
     for run in runs:
         table.setdefault((run["task"], run["model"]), {})[run["setup"]] = run
-    every = set().union(*(setups for setups in table.values())) if table else set()
-    return {key: setups for key, setups in sorted(table.items()) if set(setups) == every}
+    every: dict[str, set[str]] = {}
+    for (_, model), setups in table.items():
+        every.setdefault(model, set()).update(setups)
+    return {key: s for key, s in sorted(table.items()) if set(s) == every[key[1]]}
 
 
 def matched_table(runs: Iterable[Run], input_weight: float = INPUT_WEIGHT) -> pd.DataFrame:
@@ -116,6 +124,7 @@ def matched_table(runs: Iterable[Run], input_weight: float = INPUT_WEIGHT) -> pd
                     "solo_partial": setups["solo"]["partial"],
                     "solo_cost": run_cost(setups["solo"], input_weight),
                     "matched_correct": alone.correct,
+                    "matched_partial": alone.partial,
                     "matched_cost": alone.cost,
                     "matched_tries": alone.tries,
                 }

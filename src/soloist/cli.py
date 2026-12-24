@@ -175,7 +175,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--families", default="gsm8k,bundle,chain,mbpp")
     p.add_argument("--setups", default="solo,team,critic,tries")
     p.add_argument("-n", type=int, default=40, help="questions per family")
-    p.add_argument("--tries", type=int, default=5)
+    p.add_argument("--tries", type=int, default=4)
     p.add_argument("--workers", type=int, default=8)
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--out", default="runs")

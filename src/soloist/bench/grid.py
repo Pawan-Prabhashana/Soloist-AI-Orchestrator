@@ -32,7 +32,14 @@ def _clean(value: Any) -> Any:
 def record(task: Task, model: ChatModel, setup: str, seed: int, out: Outcome) -> dict[str, Any]:
     trace = out.trace
     if setup == "tries":
-        trace = [{**s, "correct": grade(task, s["answer"])} for s in trace]
+        trace = [
+            {
+                **s,
+                "correct": grade(task, s["answer"]),
+                "partial": partial_credit(task, s["answer"]),
+            }
+            for s in trace
+        ]
     return _clean(
         {
             "task": task.id,
@@ -75,7 +82,7 @@ def run_grid(
     setups: Iterable[str],
     out: str | Path,
     *,
-    tries: int = 5,
+    tries: int = 4,
     seed: int = 0,
     workers: int = 4,
     log=lambda line: print(line, file=sys.stderr, flush=True),

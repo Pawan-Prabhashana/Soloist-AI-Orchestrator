@@ -51,7 +51,7 @@ def build_table(
     runs: Sequence[dict[str, Any]],
     tasks: dict[str, Task],
     models: Sequence[str],
-    tries: int = 5,
+    tries: int = 4,
     lead: int = 2,
 ) -> GateTable:
     """`models` runs from smallest to largest. The first attempt is always models[0] solo."""

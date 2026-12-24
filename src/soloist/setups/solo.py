@@ -11,7 +11,10 @@ from soloist.tasks.answers import extract
 from soloist.tasks.registry import question_text
 from soloist.types import Completion, Outcome, Task
 
-SYSTEM = "You are a careful problem solver. Think step by step, keep it short, then answer."
+SYSTEM = (
+    "You are a careful problem solver. Always write your working first, one short line per step. "
+    "Give the final answer only after the working."
+)
 SAMPLE_TEMPERATURE = 0.7
 MAX_TOKENS = {"number": 400, "numbers": 900, "span": 250, "code": 400}
 

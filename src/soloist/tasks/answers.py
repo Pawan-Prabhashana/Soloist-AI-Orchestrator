@@ -17,10 +17,11 @@ _BOXED = re.compile(r"\\boxed\{([^{}]*)\}")
 _CODE = re.compile(r"```(?:python|py)?\s*\n(.*?)(?:```|\Z)", re.DOTALL)
 
 FORMATS = {
-    "number": "Finish with one line in the form 'Answer: <number>'.",
-    "numbers": "Finish with one line in the form 'Answer: <number>, <number>, ...', "
-    "giving the answers in question order.",
-    "span": "Finish with one line in the form 'Answer: <answer>', using as few words as possible.",
+    "number": "Show your working, then finish with one line in the form 'Answer: <number>'.",
+    "numbers": "Show your working for each question, then finish with one line in the form "
+    "'Answer: <number>, <number>, ...', giving the answers in question order.",
+    "span": "Explain briefly which passages you used, then finish with one line in the form "
+    "'Answer: <answer>', using as few words as possible.",
     "code": "Reply with the complete function in a single ```python code block.",
 }
 

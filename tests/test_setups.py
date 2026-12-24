@@ -70,6 +70,11 @@ def test_team_falls_back_to_one_worker_when_the_plan_is_unreadable():
         ("1. first\n2) second", ["first", "second"]),
         ('[{"task": "a"}, {"task": "b"}]', ["a", "b"]),
         ('["a","b","c","d","e","f"]', ["a", "b", "c", "d"]),
+        ('{"part one": "a", "part two": "b"}', ["a", "b"]),
+        (
+            '{"Find the total cost of pens", "Find the total cost of ink"}',
+            ["Find the total cost of pens", "Find the total cost of ink"],
+        ),
         ("nothing here", []),
     ],
 )

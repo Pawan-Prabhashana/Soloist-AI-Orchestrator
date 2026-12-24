@@ -19,29 +19,43 @@ from soloist.types import Outcome, Task
 MAX_WORKERS = 4
 
 PLANNER = (
-    "You lead a team of up to {limit} workers. Split the task into parts that can be solved at "
-    "the same time. Workers cannot see the task or each other, so copy every fact a part needs "
-    "into it. If the task cannot be split, give one part containing the whole task.\n"
-    'Reply with only a JSON list of strings, for example ["part one", "part two"].'
+    "You lead a team of up to {limit} workers. Split the task into parts that can be worked on at "
+    "the same time. Do not solve anything yourself. Workers cannot see the task or each other, so "
+    "copy every fact a part needs into that part. Use as few parts as possible, and if the task "
+    "cannot be split, give one part containing the whole task.\n"
+    "Reply with only a JSON list of strings."
 )
-WORKER = "You are one worker on a team. Solve only the part you are given. Keep it short."
+EXAMPLE_TASK = "Task:\nWho was born first, Ada Lovelace or Alan Turing, and what is 15% of 80?"
+EXAMPLE_PLAN = '["When was Ada Lovelace born?", "When was Alan Turing born?", "What is 15% of 80?"]'
+WORKER = (
+    "You are one worker on a team. Solve only the part you are given. Always write your working "
+    "first, one short line per step, then state the result."
+)
 COMBINER = (
-    "You lead a team. Combine your workers' reports into one final answer to the task. "
-    "Fix anything that does not fit together."
+    "You lead a team. Use your workers' reports to give the final answer to the task. "
+    "Fix anything that is missing or does not fit together."
 )
 
 
 def parse_plan(text: str, limit: int = MAX_WORKERS) -> list[str]:
-    """Read the planner's list. Falls back to a numbered or bulleted list."""
-    match = re.search(r"\[.*\]", text, re.DOTALL)
-    if match:
+    """Read the planner's parts. Small models often miss the JSON format, so be forgiving."""
+    match = None
+    for pattern in (r"\[.*\]", r"\{.*\}"):
+        match = re.search(pattern, text, re.DOTALL) or match
+        if not match:
+            continue
         try:
             parts = json.loads(match.group())
         except json.JSONDecodeError:
-            parts = None
+            continue
+        if isinstance(parts, dict):
+            parts = list(parts.values())
         if isinstance(parts, list):
             clean = [_as_text(p) for p in parts]
             return [p for p in clean if p][:limit]
+    quoted = [q.strip() for q in re.findall(r'"((?:[^"\\]|\\.)*)"', text)]
+    if match and any(len(q.split()) > 3 for q in quoted):
+        return [q for q in quoted if len(q.split()) > 3][:limit]
     lines = re.findall(r"^\s*(?:\d+[.)]|[-*])\s+(.+)$", text, re.MULTILINE)
     return [line.strip() for line in lines if line.strip()][:limit]
 
@@ -98,6 +112,8 @@ def run_team(task: Task, session: Session) -> Outcome:
 def _plan_messages(task: Task) -> Messages:
     return [
         {"role": "system", "content": PLANNER.format(limit=MAX_WORKERS)},
+        {"role": "user", "content": EXAMPLE_TASK},
+        {"role": "assistant", "content": EXAMPLE_PLAN},
         {"role": "user", "content": f"Task:\n{_with_passages(task, task.prompt)}"},
     ]
 

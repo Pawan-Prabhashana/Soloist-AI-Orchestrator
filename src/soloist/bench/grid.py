@@ -84,10 +84,12 @@ def run_grid(
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
     done = {(r["task"], r["model"], r["setup"]) for r in read_runs(out)} if out.exists() else set()
+    # setup by setup, so the attempt that solo, tries and critic share is generated once
+    tasks = list(tasks)
     jobs = [
         (task, setup)
-        for task in tasks
         for setup in setups
+        for task in tasks
         if (task.id, model.name, setup) not in done
     ]
     log(f"{model.name}: {len(jobs)} runs to do, {len(done)} already saved in {out.name}")

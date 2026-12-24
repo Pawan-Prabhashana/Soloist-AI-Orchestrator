@@ -1,4 +1,7 @@
-"""One agent, several independent attempts, then a vote.
+"""One agent, several attempts, then a vote.
+
+The first attempt is the same greedy call the solo setup makes, and the rest are sampled. So
+moving from solo to tries only ever adds attempts, it never throws the first one away.
 
 This is the control that decides whether a team is worth anything. A team spends more tokens
 than one agent, so it has to be compared with one agent that was given the same tokens.
@@ -28,7 +31,7 @@ def run_tries(task: Task, session: Session, n: int = 5, should_stop=never_stop) 
                 "solo",
                 solver_messages(task),
                 max_tokens=MAX_TOKENS[task.kind],
-                temperature=SAMPLE_TEMPERATURE,
+                temperature=SAMPLE_TEMPERATURE if i else 0.0,
                 seed=session.seed + i,
             )
         except BudgetExhausted:

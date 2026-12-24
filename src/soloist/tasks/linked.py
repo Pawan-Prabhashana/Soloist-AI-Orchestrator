@@ -57,7 +57,7 @@ def _prompt(parts: Sequence[str]) -> str:
 def build_pairs(
     questions: Sequence[tuple[str, float]],
     n: int,
-    lengths: Sequence[int] = (2, 3, 4),
+    lengths: Sequence[int] = (2, 3),
     seed: int = 0,
 ) -> list[tuple[Task, Task]]:
     """Return n (bundle, chain) pairs, cycling through the lengths. No question is reused."""

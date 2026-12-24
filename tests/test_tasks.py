@@ -81,7 +81,7 @@ def _pool():
 
 
 def test_pairs_differ_only_in_the_link():
-    pairs = build_pairs(_pool(), 6, seed=1)
+    pairs = build_pairs(_pool(), 6, lengths=(2, 3, 4), seed=1)
     for number, (bundle, chain) in enumerate(pairs):
         assert bundle.gold == chain.gold
         assert bundle.meta["length"] == [2, 3, 4][number % 3] == len(bundle.gold)

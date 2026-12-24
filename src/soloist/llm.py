@@ -187,12 +187,19 @@ class ScriptedChat:
 
 
 class Session:
-    """One model plus one ledger. The only route from a setup to a model."""
+    """One model plus one ledger. The only route from a setup to a model.
+
+    Repeating a greedy call inside a session returns the earlier result without paying again,
+    because the answer could not differ. That is how an attempt carries over when one agent
+    turns out not to be enough. Benchmark runs each get a fresh session, so there every setup
+    pays for all of its own tokens.
+    """
 
     def __init__(self, model: ChatModel, ledger: Ledger | None = None, seed: int = 0):
         self.model = model
         self.ledger = ledger if ledger is not None else Ledger()
         self.seed = seed
+        self._greedy: dict[str, Completion] = {}
 
     def ask(
         self,
@@ -203,6 +210,9 @@ class Session:
         temperature: float = 0.0,
         seed: int | None = None,
     ) -> Completion:
+        key = json.dumps([messages, max_tokens])
+        if temperature == 0 and key in self._greedy:
+            return self._greedy[key]
         held = self.ledger.reserve(
             self.model.params_b, estimate_prompt_tokens(messages), max_tokens
         )
@@ -227,4 +237,6 @@ class Session:
                 seconds=result.seconds,
             ),
         )
+        if temperature == 0:
+            self._greedy[key] = result
         return result

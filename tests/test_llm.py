@@ -66,8 +66,8 @@ def test_cache_separates_seeds(tmp_path):
 
 def test_session_books_every_call():
     session = Session(ScriptedChat(["a b", "c d e"]))
-    session.ask("worker", HELLO)
-    session.ask("critic", HELLO)
+    session.ask("worker", HELLO, temperature=0.7)
+    session.ask("critic", HELLO, temperature=0.7)
     assert [(c.role, c.completion_tokens) for c in session.ledger.calls] == [
         ("worker", 2),
         ("critic", 3),
@@ -86,7 +86,17 @@ def test_session_releases_budget_when_the_model_fails():
 
 def test_session_refuses_once_the_budget_is_gone():
     session = Session(ScriptedChat(lambda m: "word " * 60), Ledger(budget=0.07))
-    session.ask("solo", HELLO)
+    session.ask("solo", HELLO, temperature=0.7)
     with pytest.raises(BudgetExhausted):
-        session.ask("solo", HELLO)
+        session.ask("solo", HELLO, temperature=0.7)
     assert session.ledger.spent <= 0.07
+
+
+def test_repeating_a_greedy_call_is_free_but_a_new_session_pays_again():
+    model = ScriptedChat(["a b", "a b"])
+    session = Session(model)
+    assert session.ask("solo", HELLO) == session.ask("solo", HELLO)
+    assert len(session.ledger.calls) == 1
+    other = Session(model)
+    other.ask("solo", HELLO)
+    assert len(other.ledger.calls) == 1

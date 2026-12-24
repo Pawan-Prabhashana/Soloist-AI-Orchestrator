@@ -1,0 +1,26 @@
+{
+ "traces": 1642,
+ "labelled": 1638,
+ "any_failure": 0.7551892551892552,
+ "groups": {
+  "Specification": 0.5824175824175825,
+  "Between agents": 0.5347985347985348,
+  "Verification": 0.5537240537240538
+ },
+ "modes": {
+  "Step repetition": 0.4053724053724054,
+  "Incorrect verification": 0.4017094017094017,
+  "Reasoning-action mismatch": 0.3724053724053724,
+  "No or incomplete verification": 0.3711843711843712,
+  "Disobey task specification": 0.3608058608058608,
+  "Unaware of termination conditions": 0.2661782661782662,
+  "Ignored other agent's input": 0.2258852258852259,
+  "Task derailment": 0.21550671550671552,
+  "Premature termination": 0.16727716727716727,
+  "Fail to ask for clarification": 0.1617826617826618,
+  "Loss of conversation history": 0.07142857142857142,
+  "Disobey role specification": 0.05555555555555555,
+  "Conversation reset": 0.04884004884004884,
+  "Information withholding": 0.014652014652014652
+ }
+}

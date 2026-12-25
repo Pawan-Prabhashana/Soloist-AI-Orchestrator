@@ -318,6 +318,66 @@ def matched_markdown(summary: dict[str, Any], setup: str = "team") -> str:
     return "\n".join(lines)
 
 
+def _pooled(summary: dict[str, Any], setup: str) -> list[dict[str, Any]]:
+    return [r for r in summary["matched"] if r["setup"] == setup and r["family"] == "all"]
+
+
+def headline_markdown(summary: dict[str, Any]) -> str:
+    """The claims in the README, worded by what the intervals support."""
+    lines = [
+        f"Measured on {summary['questions']} questions, {summary['runs']:,} runs and "
+        f"{summary['tokens'] / 1e6:.1f} million tokens:",
+        "",
+    ]
+    for row in _pooled(summary, "team"):
+        gap = abs(row["difference"]) * 100
+        side = "below" if row["difference"] < 0 else "above"
+        sure = row["low"] > 0 or row["high"] < 0
+        lines.append(
+            f"- **On {row['model']}, a planner with workers scored {row['accuracy']:.0%}. "
+            f"One agent given the same compute scored {row['matched_accuracy']:.0%}.** "
+            f"That is {gap:.0f} "
+            f"points {side} (95% interval {points(row['low'])} to {points(row['high'])}"
+            + (")." if sure else ", so not a clear difference).")
+        )
+    gate = summary["gate"]
+    lines.append(
+        f"- For {gate['oracle']['share']['stay']:.0%} of questions nothing beat stopping after one "
+        "small agent: it was already right, or every other setup got it wrong too."
+    )
+    routers = summary.get("sprout", {})
+    if routers:
+        name = max(routers, key=lambda r: routers[r]["budgets"][-1]["accuracy"])
+        report = routers[name]
+        best = report["budgets"][-1]
+        big = report["fixed"]["70B"]["accuracy"]
+        lines.append(
+            f"- Choosing between Llama models on {report['test_prompts']:,} unseen prompts, the "
+            f"router reached {best['accuracy']:.1%} with {best['cost_share']:.0%} of the compute "
+            f"of always using the 70B model, which scored {big:.1%}."
+        )
+    return "\n".join(lines)
+
+
+def gate_note(summary: dict[str, Any]) -> str:
+    """Says plainly whether the gate beats random mixing."""
+    rows = summary["gate"]["curves"]["full"]
+    lifts = [(r["accuracy"] - r["mixing_line"]) * 100 for r in rows]
+    clear = sum(r["low"] > r["mixing_line"] for r in rows)
+    text = (
+        f"Across these budgets the gate scores between {min(lifts):+.0f} and {max(lifts):+.0f} "
+        f"points against random mixing, on {summary['gate']['questions']} questions. "
+    )
+    if clear == len(rows):
+        return text + "Every interval lies above the random mix."
+    if clear:
+        return text + f"The interval lies above the random mix at {clear} of {len(rows)} budgets."
+    return text + (
+        "Every interval still includes the random mix, so this pilot does not show that the gate "
+        "beats it. It needs more questions to learn from."
+    )
+
+
 def partial_markdown(summary: dict[str, Any]) -> str:
     lines = [
         "| Task | Model | Team | One agent, same compute | Difference in points (95% CI) |",
@@ -434,6 +494,8 @@ def write_report(results: Path = Path("results")) -> dict[str, Any]:
         json.dumps(summary, indent=1, default=float), encoding="utf-8"
     )
     blocks = {
+        "headline": headline_markdown(summary),
+        "gatenote": gate_note(summary),
         "setups": setups_markdown(summary),
         "team": matched_markdown(summary, "team"),
         "critic": matched_markdown(summary, "critic"),

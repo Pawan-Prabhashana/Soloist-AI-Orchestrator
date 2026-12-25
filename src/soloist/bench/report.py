@@ -314,6 +314,78 @@ def matched_markdown(summary: dict[str, Any], setup: str = "team") -> str:
     return "\n".join(lines)
 
 
+def partial_markdown(summary: dict[str, Any]) -> str:
+    lines = [
+        "| Task | Model | Team | One agent, same compute | Difference in points (95% CI) |",
+        "|---|---|---:|---:|---:|",
+    ]
+    for row in summary["matched"]:
+        if row["setup"] == "team" and row["family"] in {"bundle", "chain"}:
+            lines.append(
+                f"| {FAMILY_NAMES[row['family']]} | {row['model']} | {row['partial']:.0%} | "
+                f"{row['matched_partial']:.0%} | {_interval(row, 'partial_')} |"
+            )
+    return "\n".join(lines)
+
+
+def structure_markdown(summary: dict[str, Any]) -> str:
+    lines = [
+        "| Model | Setup | Scored by | Pairs | Bundle gain minus chain gain (95% CI) |",
+        "|---|---|---|---:|---:|",
+    ]
+    metric = {"correct": "all parts right", "partial": "share of parts right"}
+    for row in summary["structure"]:
+        lines.append(
+            f"| {row['model']} | {SETUP_NAMES[row['setup']]} | {metric[row['metric']]} | "
+            f"{row['pairs']} | {_interval(row)} |"
+        )
+    return "\n".join(lines)
+
+
+def reading_markdown(summary: dict[str, Any]) -> str:
+    lines = [
+        "| Price of a token read | Model | Team minus one agent, in points (95% CI) |",
+        "|---:|---|---:|",
+    ]
+    for row in summary["input_weight"]:
+        lines.append(f"| {row['input_weight']:g} | {row['model']} | {_interval(row)} |")
+    return "\n".join(lines)
+
+
+def ablation_markdown(summary: dict[str, Any]) -> str:
+    gate = summary["gate"]
+    target = gate["fixed"][f"{summary['models'][-1]}/solo"]["cost"]
+    names = {
+        "full": "Question and first attempt",
+        "question only": "Question only",
+        "no link count": "Without the count of links between parts",
+    }
+    lines = [
+        "| The gate sees | Correct | Compute units | Random mix, same compute |",
+        "|---|---:|---:|---:|",
+    ]
+    for key, curve in gate["curves"].items():
+        row = min(curve, key=lambda r: abs(r["cost"] - target))
+        lines.append(
+            f"| {names[key]} | {row['accuracy']:.0%} | {row['cost']:.2f} | "
+            f"{row['mixing_line']:.0%} |"
+        )
+    return "\n".join(lines)
+
+
+def mast_markdown(summary: dict[str, Any]) -> str:
+    mast = summary.get("mast")
+    if not mast:
+        return ""
+    lines = [
+        f"| Failure | Share of {mast['labelled']:,} labelled runs |",
+        "|---|---:|",
+    ]
+    lines += [f"| **{name}** | **{share:.0%}** |" for name, share in mast["groups"].items()]
+    lines += [f"| {name} | {share:.0%} |" for name, share in list(mast["modes"].items())[:6]]
+    return "\n".join(lines)
+
+
 def gate_markdown(summary: dict[str, Any]) -> str:
     lines = [
         "| Compute units | Soloist (95% CI) | Random mix, same compute | Stays solo |",
@@ -361,6 +433,11 @@ def write_report(results: Path = Path("results")) -> dict[str, Any]:
         "setups": setups_markdown(summary),
         "team": matched_markdown(summary, "team"),
         "critic": matched_markdown(summary, "critic"),
+        "partial": partial_markdown(summary),
+        "structure": structure_markdown(summary),
+        "reading": reading_markdown(summary),
+        "ablation": ablation_markdown(summary),
+        "mast": mast_markdown(summary),
         "gate": gate_markdown(summary),
         "sprout": sprout_markdown(summary),
     }

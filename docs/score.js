@@ -242,7 +242,7 @@
     $("fixed").innerHTML = `${head}<tbody>${rows.join("")}</tbody>`;
   };
 
-  $("foot").textContent = `${questions.length} questions, ${data.runs.toLocaleString("en")} runs, ${data.tokens.toLocaleString("en")} tokens. One compute unit is 1,000 tokens written by a one-billion-parameter model; tokens read count for a quarter.`;
+  $("foot").textContent = `${questions.length} questions that ran on every model. The full set has ${data.runs.toLocaleString("en")} runs and ${data.tokens.toLocaleString("en")} tokens. One compute unit is 1,000 tokens written by a one-billion-parameter model; tokens read count for a quarter.`;
   drawKey();
   drawFixed();
   update();

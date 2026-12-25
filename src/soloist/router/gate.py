@@ -13,7 +13,9 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
-from sklearn.linear_model import LogisticRegression, Ridge
+from sklearn.linear_model import Ridge
+
+from soloist.router.linear import logistic
 
 STAY = "stay"
 FORMAT = 1
@@ -119,5 +121,5 @@ def _fit_chance(z: np.ndarray, y: np.ndarray, strength: float) -> np.ndarray:
     if len(np.unique(y)) < 2:
         rate = (y.sum() + 1) / (len(y) + 2)
         return np.append(np.zeros(z.shape[1]), np.log(rate / (1 - rate)))
-    model = LogisticRegression(C=strength, max_iter=1000).fit(z, y)
+    model = logistic(strength).fit(z, y)
     return np.append(model.coef_[0], model.intercept_[0])

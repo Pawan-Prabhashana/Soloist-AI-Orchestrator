@@ -5,10 +5,11 @@ from __future__ import annotations
 import numpy as np
 from sklearn.decomposition import TruncatedSVD
 from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.linear_model import LogisticRegression, Ridge
+from sklearn.linear_model import Ridge
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
+from soloist.router.linear import logistic
 from soloist.router.sprout import Outcomes
 
 
@@ -32,8 +33,7 @@ class TfidfRouter:
         x = self._encode(data.prompts, fit=True)
         self.models = data.models
         self.accuracy = [
-            LogisticRegression(C=0.1, max_iter=500).fit(x, data.correct[:, j])
-            for j in range(len(data.models))
+            logistic(0.1, max_iter=500).fit(x, data.correct[:, j]) for j in range(len(data.models))
         ]
         self.tokens = Ridge(alpha=10.0).fit(x, np.log1p(data.completion_tokens))
         return self

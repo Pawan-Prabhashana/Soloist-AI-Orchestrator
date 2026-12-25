@@ -149,14 +149,14 @@ Every table, including tasks, critics and the price of reading, is in [docs/RESU
 soloist bench -n 40        # every question through every setup, safe to stop and restart
 soloist pack               # runs/ becomes results/grid/
 soloist train-gate         # refit the gate
-soloist sprout             # model picker on SPROUT, downloads about 1.5 GB
+soloist sprout             # model picker on SPROUT, downloads about 0.6 GB
 pip install -e ".[plots]"
 soloist report             # rebuild every table, chart and the results page
 ```
 
 `soloist sprout --router modernbert` fine-tunes [ModernBERT](https://huggingface.co/answerdotai/ModernBERT-base) for the same job and needs `pip install -e ".[train]"` and a GPU. It has no published score yet: the router above is TF-IDF with linear models, and that is the number ModernBERT has to beat. The Kaggle notebook trains it.
 
-MuSiQue and FRAMES loaders are included (`--families musique,frames`) but were not part of the published pilot.
+MuSiQue and FRAMES loaders are included (`--families musique,frames`) but were not part of the published pilot. FRAMES also fetches Wikipedia articles and has not been run end to end yet.
 
 The benchmark runs code written by a language model. It is limited in time and memory, not isolated: use a container if that worries you.
 

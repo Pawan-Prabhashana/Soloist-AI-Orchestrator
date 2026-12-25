@@ -54,9 +54,19 @@ def build_table(
     tries: int = 3,
     lead: int = 2,
 ) -> GateTable:
-    """`models` runs from smallest to largest. The first attempt is always models[0] solo."""
-    table = index_runs(runs)
-    names = sorted({t for t, m in table if all((t, other) in table for other in models)})
+    """`models` runs from smallest to largest. The first attempt is always models[0] solo.
+
+    A setup becomes a move only when it was run on every question, so all moves are compared
+    on the same ground.
+    """
+    table: dict[tuple[str, str], dict[str, Any]] = {}
+    for run in runs:
+        table.setdefault((run["task"], run["model"]), {})[run["setup"]] = run
+    names = sorted(
+        {t for t, _ in table if all("solo" in table.get((t, m), {}) for m in models)}
+        & {t for t, m in index_runs(runs) if m == models[0]}
+    )
+    offered = {m: set.intersection(*(set(table[name, m]) for name in names)) for m in models}
     stop = lead_of(lead)
     fixed_correct: dict[str, list[float]] = {}
     fixed_cost: dict[str, list[float]] = {}
@@ -67,7 +77,8 @@ def build_table(
             np.concatenate([question_features(tasks[name]), signal_features(first["signals"])])
         )
         for model in models:
-            for setup, run in sorted(table[name, model].items()):
+            for setup in sorted(offered[model]):
+                run = table[name, model][setup]
                 if setup == "tries":
                     again = replay_tries(run, limit=tries, stop=stop)
                     right, cost = again.correct, again.cost

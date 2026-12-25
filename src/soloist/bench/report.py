@@ -282,7 +282,11 @@ def _interval(row: dict[str, Any], prefix: str = "") -> str:
 
 
 def setups_markdown(summary: dict[str, Any]) -> str:
-    rows = summary["setups"]
+    order = list(SETUP_NAMES)
+    rows = sorted(
+        summary["setups"],
+        key=lambda r: (summary["models"].index(r["model"]), order.index(r["setup"])),
+    )
     lines = [
         "| Task | Model | Setup | Correct | Tokens per question | Compute units |",
         "|---|---|---|---:|---:|---:|",

@@ -72,6 +72,15 @@ def test_gate_beats_random_mixing_when_questions_differ():
     assert row["share"]["big/solo"] > 0.4
 
 
+def test_a_setup_missing_somewhere_is_not_offered_as_a_move():
+    runs, tasks = _runs(10)
+    runs = [r for r in runs if (r["task"], r["model"], r["setup"]) != ("gsm8k-0003", "big", "team")]
+    table = build_table(runs, tasks, ["small", "big"])
+    assert len(table.tasks) == 10
+    assert "big/team" not in table.moves
+    assert "big/solo" in table.moves
+
+
 def test_twins_share_a_fold():
     assert group_of("bundle-0003") == group_of("chain-0003") != group_of("chain-0004")
     assert group_of("gsm8k-0003") == "gsm8k-0003"

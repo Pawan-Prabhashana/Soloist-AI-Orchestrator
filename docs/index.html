@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soloist: when one agent is enough</title>
+<meta name="description" content="Every benchmark question drawn as a note. A lone agent is one note, a team is a chord. Move the budget and see when more agents come in.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital@0;1&family=Libre+Franklin:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <span class="mark">Soloist</span>
+  <nav>
+    <a href="https://github.com/Pawan-Prabhashana/Soloist-AI-Orchestrator">Code</a>
+    <a href="https://github.com/Pawan-Prabhashana/Soloist-AI-Orchestrator/tree/main/results/grid">Dataset</a>
+    <a href="https://github.com/Pawan-Prabhashana/Soloist-AI-Orchestrator/blob/main/docs/RESULTS.md">Full results</a>
+  </nav>
+</header>
+
+<main>
+  <section class="intro">
+    <h1>One agent plays first. Others come in only when they are worth their tokens.</h1>
+    <p>Each note below is a benchmark question that went through every setup on real models.
+      Give Soloist more compute and watch which questions it spends it on. Choose a note to read what each agent wrote.</p>
+  </section>
+
+  <section class="desk" aria-label="Budget">
+    <div class="control">
+      <label for="budget">Compute per question</label>
+      <input id="budget" type="range" min="0" max="100" value="45" aria-describedby="versus">
+      <div class="ends"><span>one small agent</span><span>as much as the costliest setup</span></div>
+    </div>
+    <dl class="readout" aria-live="polite">
+      <div><dt>Correct</dt><dd id="accuracy"></dd></div>
+      <div><dt>Compute units used</dt><dd id="cost"></dd></div>
+      <div><dt>Left to one agent</dt><dd id="solo"></dd></div>
+    </dl>
+    <p id="versus"></p>
+  </section>
+
+  <section class="score" id="score" aria-label="Every question as a note"></section>
+
+  <section class="key" aria-label="How to read the notes">
+    <h2>Reading the score</h2>
+    <ul id="key"></ul>
+  </section>
+
+  <section class="reader" id="reader" tabindex="-1" aria-label="Chosen question" hidden></section>
+
+  <section class="fixed">
+    <h2>The same questions with one setup for everything</h2>
+    <p>These are the options Soloist chooses between. Costs count every token, including the messages agents send each other.</p>
+    <div class="scroll"><table id="fixed"></table></div>
+  </section>
+</main>
+
+<footer>
+  <p id="foot"></p>
+  <p>Soloist's picks here come from gates that had never seen the question, or its twin in the other bundle/chain set.</p>
+</footer>
+<script src="data/score.js"></script>
+<script src="score.js"></script>
+</body>
+</html>

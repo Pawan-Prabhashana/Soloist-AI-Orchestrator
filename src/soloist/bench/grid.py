@@ -82,7 +82,7 @@ def run_grid(
     setups: Iterable[str],
     out: str | Path,
     *,
-    tries: int = 4,
+    tries: int = 3,
     seed: int = 0,
     workers: int = 4,
     log=lambda line: print(line, file=sys.stderr, flush=True),

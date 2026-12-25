@@ -58,7 +58,7 @@ class Soloist:
         *,
         price: float | None = None,
         margin: float | None = None,
-        tries: int = 4,
+        tries: int = 3,
         lead: int = 2,
         seed: int = 0,
     ):

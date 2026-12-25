@@ -13,17 +13,33 @@ from soloist.types import Task
 
 _NUMBER = re.compile(r"-?\$?\d[\d,]*(?:\.\d+)?")
 _FINAL = re.compile(r"answers?\s*(?:is|are)?\s*[:=]\s*(.+)", re.IGNORECASE)
+_LABELLED = re.compile(r"answer\s*(?:to\s+question\s*)?(\d+)\s*[:=]\s*(.+)", re.IGNORECASE)
+_PART = re.compile(r"^\s*Question \d+\s*:", re.MULTILINE)
 _BOXED = re.compile(r"\\boxed\{([^{}]*)\}")
 _CODE = re.compile(r"```(?:python|py)?\s*\n(.*?)(?:```|\Z)", re.DOTALL)
 
 FORMATS = {
     "number": "Show your working, then finish with one line in the form 'Answer: <number>'.",
-    "numbers": "Show your working for each question, then finish with one line in the form "
-    "'Answer: <number>, <number>, ...', giving the answers in question order.",
     "span": "Explain briefly which passages you used, then finish with one line in the form "
     "'Answer: <answer>', using as few words as possible.",
     "code": "Reply with the complete function in a single ```python code block.",
 }
+
+
+def answer_format(task: Task) -> str:
+    """How the final answer has to be written.
+
+    Several questions at once get one labelled line each. Asked for a single combined line,
+    small models tend to write it right after the first question and stop there.
+    """
+    if task.kind != "numbers":
+        return FORMATS[task.kind]
+    count = max(len(_PART.findall(task.prompt)), 1)
+    lines = "\n".join(f"Answer {i}: <number>" for i in range(1, count + 1))
+    return (
+        f"Show your working for all {count} questions first. "
+        f"Then end your reply with these {count} lines, filled in:\n{lines}"
+    )
 
 
 def to_number(text: str) -> float | None:
@@ -55,6 +71,12 @@ def extract(kind: str, text: str) -> Any:
         blocks = _CODE.findall(text)
         code = blocks[-1] if blocks else (text if "def " in text else "")
         return code.strip() or None
+    if kind == "numbers":
+        labelled = {int(i): v for i, v in _LABELLED.findall(text.replace("**", ""))}
+        if labelled and max(labelled) <= 20:
+            # a missing line stays a gap, so the other parts keep their place
+            wanted = range(1, max(labelled) + 1)
+            return tuple(to_number(labelled[i]) if i in labelled else None for i in wanted)
     final = _final_line(text)
     if kind == "number":
         value = to_number(final) if final else None
@@ -130,7 +152,7 @@ def vote_key(kind: str, answer: Any) -> Hashable | None:
     if kind == "number":
         return round(answer, 4)
     if kind == "numbers":
-        return tuple(round(v, 4) for v in answer)
+        return tuple(None if v is None else round(v, 4) for v in answer)
     if kind == "span":
         return normalise_span(answer)
     return " ".join(answer.split())

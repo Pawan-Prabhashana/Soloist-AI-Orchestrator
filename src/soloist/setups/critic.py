@@ -5,7 +5,7 @@ from __future__ import annotations
 from soloist.ledger import BudgetExhausted
 from soloist.llm import Session
 from soloist.setups.solo import MAX_TOKENS, confidence_signals, solver_messages, step
-from soloist.tasks.answers import FORMATS, extract, visible_check
+from soloist.tasks.answers import answer_format, extract, visible_check
 from soloist.tasks.registry import question_text
 from soloist.types import Outcome, Task
 
@@ -60,7 +60,7 @@ def run_critic(task: Task, session: Session, rounds: int = 1) -> Outcome:
                     {
                         "role": "user",
                         "content": f"A reviewer said:\n{review.text}{note}\n\n"
-                        f"Give your corrected solution. {FORMATS[task.kind]}",
+                        f"Give your corrected solution. {answer_format(task)}",
                     },
                 ],
                 max_tokens=MAX_TOKENS[task.kind],

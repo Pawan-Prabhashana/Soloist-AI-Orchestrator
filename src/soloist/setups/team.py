@@ -13,7 +13,7 @@ from concurrent.futures import ThreadPoolExecutor
 from soloist.ledger import BudgetExhausted
 from soloist.llm import Messages, Session
 from soloist.setups.solo import MAX_TOKENS, step
-from soloist.tasks.answers import FORMATS, extract
+from soloist.tasks.answers import answer_format, extract
 from soloist.types import Outcome, Task
 
 MAX_WORKERS = 4
@@ -128,5 +128,5 @@ def _combine_messages(task: Task, parts: list[str], reports: list[str]) -> Messa
     )
     return [
         {"role": "system", "content": COMBINER},
-        {"role": "user", "content": f"Task:\n{task.prompt}\n\n{body}\n\n{FORMATS[task.kind]}"},
+        {"role": "user", "content": f"Task:\n{task.prompt}\n\n{body}\n\n{answer_format(task)}"},
     ]

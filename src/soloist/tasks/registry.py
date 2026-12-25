@@ -10,7 +10,7 @@ import re
 import pandas as pd
 
 from soloist.tasks import hub, wiki
-from soloist.tasks.answers import FORMATS
+from soloist.tasks.answers import answer_format
 from soloist.tasks.linked import build_pairs
 from soloist.types import Task
 
@@ -139,5 +139,5 @@ def question_text(task: Task, with_context: bool = True) -> str:
     if with_context and task.meta.get("context"):
         parts.append(f"Passages:\n{task.meta['context']}")
     parts.append(task.prompt)
-    parts.append(FORMATS[task.kind])
+    parts.append(answer_format(task))
     return "\n\n".join(parts)

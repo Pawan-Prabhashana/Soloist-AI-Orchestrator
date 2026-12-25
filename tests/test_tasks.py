@@ -1,6 +1,13 @@
 import pytest
 
-from soloist.tasks.answers import extract, grade, majority, partial_credit, visible_check
+from soloist.tasks.answers import (
+    answer_format,
+    extract,
+    grade,
+    majority,
+    partial_credit,
+    visible_check,
+)
 from soloist.tasks.linked import build_pairs
 from soloist.tasks.sandbox import run_python
 from soloist.tasks.wiki import article_title, bm25_top, passages
@@ -18,6 +25,8 @@ from soloist.types import Task
         ("number", "no idea", None),
         ("numbers", "Answer: 3, 1,200, -4", (3.0, 1200.0, -4.0)),
         ("numbers", "Answer: 3,12,4", (3.0, 12.0, 4.0)),
+        ("numbers", "**Answer 1:** 1,200\nAnswer 2: $5 each", (1200.0, 5.0)),
+        ("numbers", "Answer to Question 1: 7\nAnswer 3: 9", (7.0, None, 9.0)),
         ("numbers", "Answers: 5 and 6", (5.0, 6.0)),
         ("numbers", "I got lost", None),
         ("span", "Answer: Steve Hillage.", "Steve Hillage"),
@@ -28,6 +37,17 @@ from soloist.types import Task
 )
 def test_extract(kind, text, expected):
     assert extract(kind, text) == expected
+
+
+def test_each_question_gets_its_own_answer_line():
+    pair = Task(
+        "t", "bundle", "Answer all 2 questions.\n\nQuestion 1: a\n\nQuestion 2: b", (), "numbers"
+    )
+    assert answer_format(pair).endswith("Answer 1: <number>\nAnswer 2: <number>")
+
+
+def test_answers_with_gaps_can_be_voted_on():
+    assert majority("numbers", [(1.0, None), (1.0, 2.0), (1.0, 2.0)]) == (1, 2, 1)
 
 
 def test_list_answers_need_every_position():

@@ -350,7 +350,10 @@ def sprout_markdown(summary: dict[str, Any]) -> str:
 
 
 def write_report(results: Path = Path("results")) -> dict[str, Any]:
+    from soloist.bench.site import write_site
+
     summary = summarise(results)
+    write_site(*store.load(results / "grid"), summary)
     (results / "summary.json").write_text(
         json.dumps(summary, indent=1, default=float), encoding="utf-8"
     )

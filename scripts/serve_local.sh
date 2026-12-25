@@ -31,6 +31,7 @@ for size in "${sizes[@]}"; do
   port="$(port_for "$size")"
   echo "Qwen3.5-$size on http://127.0.0.1:$port/v1"
   llama-server -hf "unsloth/Qwen3.5-$size-GGUF:Q8_0" --port "$port" \
-    --parallel "$slots" --ctx-size $((slots * 4096)) --jinja --log-disable &
+    --parallel "$slots" --ctx-size $((slots * 4096)) --jinja \
+    --no-mmproj --cache-ram 0 --log-disable &
 done
 wait

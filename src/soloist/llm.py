@@ -43,7 +43,7 @@ class OpenAIChat:
         *,
         model_id: str | None = None,
         api_key: str = "none",
-        timeout: float = 600.0,
+        timeout: float = 3600.0,
         retries: int = 3,
         extra_body: dict | None = None,
         transport: httpx.BaseTransport | None = None,

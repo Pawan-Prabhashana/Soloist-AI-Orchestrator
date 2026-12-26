@@ -70,8 +70,13 @@ def pick_device() -> torch.device:
     return torch.device("cpu")
 
 
+def _native_bf16() -> bool:
+    """T4 and older cards only emulate bfloat16, which is slower than float16 with scaling."""
+    return torch.cuda.is_bf16_supported(including_emulation=False)
+
+
 def _autocast(device: torch.device):
-    if device.type == "cuda" and not torch.cuda.is_bf16_supported():
+    if device.type == "cuda" and not _native_bf16():
         return torch.autocast("cuda", dtype=torch.float16)
     enabled = device.type in {"cuda", "cpu"}
     return torch.autocast(device.type, dtype=torch.bfloat16, enabled=enabled)
@@ -168,9 +173,7 @@ class EncoderRouter:
                 0.5 * (1 + math.cos(math.pi * max(0, s - warm) / max(1, len(plan) - warm))),
             ),
         )
-        scaler = torch.amp.GradScaler(
-            "cuda", enabled=device.type == "cuda" and not torch.cuda.is_bf16_supported()
-        )
+        scaler = torch.amp.GradScaler("cuda", enabled=device.type == "cuda" and not _native_bf16())
         labels = torch.tensor(data.correct)
         amounts = torch.tensor((target - centre) / spread)
         started, running = time.perf_counter(), []

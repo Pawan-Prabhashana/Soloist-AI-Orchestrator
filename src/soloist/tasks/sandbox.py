@@ -6,6 +6,7 @@ benchmark in a container or throwaway VM if you do not trust the model.
 
 from __future__ import annotations
 
+import math
 import subprocess
 import sys
 import tempfile
@@ -36,7 +37,8 @@ def run_python(
     timeout: float = 6.0,
     memory_mb: int = 512,
 ) -> SandboxResult:
-    limits = _LIMITS.format(cpu=int(timeout), memory=memory_mb << 20)
+    # the CPU limit is a backstop, so it must not fire before the wall-clock timeout
+    limits = _LIMITS.format(cpu=math.ceil(timeout) + 1, memory=memory_mb << 20)
     sentinel = "soloist-all-tests-ran"
     program = "\n".join([limits, *imports, code, *tests, f"print({sentinel!r})"])
     with tempfile.TemporaryDirectory() as workdir:

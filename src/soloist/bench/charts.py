@@ -11,7 +11,7 @@ matplotlib.use("svg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 INK, SOFT, GRID, BASE = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
-BLUE, ORANGE, AQUA = "#257de0", "#f47230", "#00b894"
+BLUE, ORANGE, AQUA, YELLOW = "#257de0", "#f47230", "#00b894", "#f2a600"
 
 STYLE = {
     "font.family": "sans-serif",
@@ -47,7 +47,7 @@ SHORT_FAMILY = {
     "frames": "FRAMES",
     "all": "All tasks",
 }
-MODEL_COLOURS = (BLUE, ORANGE, AQUA)
+MODEL_COLOURS = (BLUE, ORANGE, AQUA, YELLOW)
 
 
 def _save(figure, path: Path) -> None:
@@ -61,9 +61,13 @@ def team_chart(summary: dict[str, Any], path: Path) -> None:
     rows = [r for r in summary["matched"] if r["setup"] == "team"]
     families = [f for f in SHORT_FAMILY if any(r["family"] == f for r in rows)]
     models = [m for m in summary["models"] if any(r["model"] == m for r in rows)]
-    figure, axis = plt.subplots(figsize=(8, 0.75 * len(families) + 1.6))
+    if len(models) > len(MODEL_COLOURS):
+        raise ValueError(f"the team chart can show {len(MODEL_COLOURS)} models, got {len(models)}")
+    row_height = max(0.75, 0.3 * len(models))
+    gap = min(0.26, 0.72 / len(models))
+    figure, axis = plt.subplots(figsize=(8, row_height * len(families) + 1.6))
     for k, model in enumerate(models):
-        offset = (k - (len(models) - 1) / 2) * 0.26
+        offset = (k - (len(models) - 1) / 2) * gap
         for i, family in enumerate(families):
             row = next((r for r in rows if r["model"] == model and r["family"] == family), None)
             if row is None:
@@ -137,7 +141,8 @@ def gate_chart(summary: dict[str, Any], path: Path) -> None:
             color=SOFT,
         )
     axis.set_xscale("log")
-    ticks = [0.25, 0.5, 1, 2, 4]
+    costs = [r["cost"] for r in (*curve, *gate["fixed"].values())]
+    ticks = [2.0**k for k in range(-4, 8) if min(costs) / 2 <= 2.0**k <= max(costs) * 2]
     axis.set_xticks(ticks, [f"{t:g}" for t in ticks])
     axis.minorticks_off()
     axis.yaxis.set_major_formatter(lambda v, _: f"{v:.0f}%")

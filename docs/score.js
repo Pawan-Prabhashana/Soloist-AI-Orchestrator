@@ -222,7 +222,10 @@
       [`${small}/critic`, 1, "worker and critic"],
       [`${small}/team`, 1, "planner and workers"],
     ];
-    if (big !== small) items.push([`${big}/solo`, 1, `blue: the larger model, ${big}`]);
+    if (big !== small) {
+      const larger = data.models.slice(1).join(", ");
+      items.push([`${big}/solo`, 1, `blue: a larger model (${larger})`]);
+    }
     for (const [move, right, words] of items) {
       const li = document.createElement("li");
       const svg = make("svg", { viewBox: `0 30 ${STEP + 4} 62`, "aria-hidden": "true" });

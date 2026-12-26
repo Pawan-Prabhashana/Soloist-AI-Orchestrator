@@ -76,6 +76,14 @@ def read_runs(path: str | Path) -> Iterator[dict[str, Any]]:
                 yield json.loads(line)
 
 
+def drop_unfinished_line(path: Path) -> None:
+    """Remove a half-written last line, left behind when a run was killed mid-write."""
+    with path.open("rb+") as file:
+        body = file.read()
+        if body and not body.endswith(b"\n"):
+            file.truncate(body.rfind(b"\n") + 1)
+
+
 def run_grid(
     tasks: Iterable[Task],
     model: ChatModel,
@@ -90,7 +98,10 @@ def run_grid(
     """Append missing runs to `out`. Finished runs are skipped, so it can be restarted."""
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    done = {(r["task"], r["model"], r["setup"]) for r in read_runs(out)} if out.exists() else set()
+    done = set()
+    if out.exists():
+        drop_unfinished_line(out)
+        done = {(r["task"], r["model"], r["setup"]) for r in read_runs(out)}
     # setup by setup, so the attempt that solo, tries and critic share is generated once
     tasks = list(tasks)
     jobs = [

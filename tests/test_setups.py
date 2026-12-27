@@ -3,7 +3,8 @@ import pytest
 from soloist.ledger import Ledger
 from soloist.llm import ScriptedChat, Session
 from soloist.setups import SETUPS, run_critic, run_solo, run_team, run_tries
-from soloist.setups.team import parse_plan
+from soloist.setups.solo import SYSTEM, WORKING
+from soloist.setups.team import WORKER, parse_plan
 from soloist.stopping import decided, lead_of
 from soloist.types import Task
 
@@ -26,6 +27,11 @@ def session(replies, **kwargs):
 def test_solo_makes_one_call():
     out = run_solo(SUM, session(["Answer: 4"]))
     assert (out.answer, len(out.calls)) == (4.0, 1)
+
+
+def test_single_agents_and_workers_get_the_same_working_rule():
+    assert WORKING in SYSTEM
+    assert WORKING in WORKER
 
 
 def test_tries_take_the_majority():

@@ -12,7 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from soloist.ledger import BudgetExhausted
 from soloist.llm import Messages, Session
-from soloist.setups.solo import MAX_TOKENS, step
+from soloist.setups.solo import MAX_TOKENS, WORKING, step
 from soloist.tasks.answers import answer_format, extract
 from soloist.types import Outcome, Task
 
@@ -31,8 +31,8 @@ _TANK = "A tank holds 90 litres and leaks 6 litres an hour. How many hours until
 EXAMPLE_TASK = f"Task:\nAnswer both questions.\n\nQuestion 1: {_PENS}\n\nQuestion 2: {_TANK}"
 EXAMPLE_PLAN = json.dumps([_PENS, _TANK])
 WORKER = (
-    "You are one worker on a team. Solve only the part you are given. Always write your working "
-    "first, one short line per step, then state the result."
+    f"You are one worker on a team. Solve only the part you are given. {WORKING} "
+    "Then state the result."
 )
 COMBINER = (
     "You lead a team. Use your workers' reports to give the final answer to the task. "

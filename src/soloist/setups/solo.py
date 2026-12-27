@@ -11,9 +11,13 @@ from soloist.tasks.answers import extract
 from soloist.tasks.registry import question_text
 from soloist.types import Completion, Outcome, Task
 
+# without the example, some models list the steps, never do the sums, and guess the answer
+WORKING = (
+    "Always write your working first, one short line per step, and write out every calculation in "
+    "full with its result, like 3 * 4 = 12."
+)
 SYSTEM = (
-    "You are a careful problem solver. Always write your working first, one short line per step. "
-    "Give the final answer only after the working."
+    f"You are a careful problem solver. {WORKING} Give the final answer only after the working."
 )
 CODER = "You are a careful Python programmer. Reply with only the code, no explanation."
 SAMPLE_TEMPERATURE = 0.7

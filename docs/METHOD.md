@@ -51,6 +51,7 @@ The yardstick is the **random mix**: the best accuracy reachable at the same ave
 ## Limits
 
 - The published grid is a pilot: two small models, tens of questions per task type, and one prompt for each role. Read the intervals before the averages.
+- The pilot used an earlier wording of the working rule, which let an agent list its steps without doing the sums. On a 600-question run with larger models, the 4B model did that in 43% of its GSM8K answers and got 42% of those right, against 88% when it wrote the sums out. That made the single agent look weaker than it is, so those results are not published. The rule now asks for every calculation in full, for single agents and team workers alike, and the grid needs to be run again with it.
 - Larger models plan better. These results say nothing about teams of frontier models.
 - Agents have no tools, apart from the example test in coding tasks.
 - The bundle/chain wording is regular, so the "refers to another part" feature is easy for the gate to spot. RESULTS.md also reports the gate without it.

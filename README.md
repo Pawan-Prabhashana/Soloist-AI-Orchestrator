@@ -10,12 +10,12 @@ Measured on 160 questions, 928 runs and 1.5 million tokens:
 - **On qwen3.5-0.8b, a planner with workers scored 21%. One agent given the same compute scored 32%.** That is 11 points below (95% interval -18 to -5).
 - **On qwen3.5-2b, a planner with workers scored 40%. One agent given the same compute scored 53%.** That is 14 points below (95% interval -23 to -5).
 - For 71% of questions nothing beat stopping after one small agent: it was already right, or every other setup got it wrong too.
-- Choosing between Llama models on 6,637 unseen prompts, the router reached 83.8% with 73% of the compute of always using the 70B model, which scored 84.3%.
+- Choosing between Llama models on 6,637 unseen prompts, the router reached 84.4% with 70% of the compute of always using the 70B model, which scored 84.3%.
 <!-- headline:end -->
 
 ![A team against one agent given the same compute](docs/img/team.svg)
 
-The results are a pilot on two small models that run on a laptop. They say nothing yet about teams of large models, and the [notebook](notebooks/kaggle_scale_up.ipynb) for scaling up to 9B is included.
+The results are a pilot on two small models that run on a laptop. They say nothing yet about teams of large models, and the [notebook](notebooks/kaggle_scale_up.ipynb) for scaling up to 9B is included. A first run at that scale exposed a weakness in the prompts, explained in [docs/METHOD.md](docs/METHOD.md#limits), so its team results are held back until it is repeated.
 
 ## Try it
 
@@ -121,14 +121,14 @@ The same idea tested at larger scale on [SPROUT](https://huggingface.co/datasets
 ![Picking a model on SPROUT](docs/img/sprout.svg)
 
 <!-- sprout:start -->
-| Budget (share of always using 70B) | TF-IDF router |
-|---|---:|
-| 5% | 57.8% at 5% (+4.0) |
-| 10% | 66.9% at 10% (+0.1) |
-| 20% | 71.6% at 19% (+2.5) |
-| 30% | 74.7% at 28% (+3.6) |
-| 50% | 79.8% at 47% (+5.0) |
-| 75% | 83.8% at 73% (+4.4) |
+| Budget (share of always using 70B) | TF-IDF router | ModernBERT router |
+|---|---:|---:|
+| 5% | 57.8% at 5% (+4.0) | 59.8% at 5% (+6.4) |
+| 10% | 66.9% at 10% (+0.1) | 68.0% at 10% (+1.2) |
+| 20% | 71.6% at 19% (+2.5) | 72.0% at 18% (+3.3) |
+| 30% | 74.7% at 28% (+3.6) | 74.9% at 27% (+4.0) |
+| 50% | 79.8% at 47% (+5.0) | 79.4% at 45% (+5.0) |
+| 75% | 83.8% at 73% (+4.4) | 84.4% at 70% (+5.5) |
 <!-- sprout:end -->
 
 Each cell gives accuracy, compute as a share of always using Llama 3.3 70B, and in brackets the gain in points over random mixing.

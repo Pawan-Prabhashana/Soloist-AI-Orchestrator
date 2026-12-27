@@ -138,14 +138,14 @@ What the gate learns from, at the budget closest to always using the largest mod
 Each cell gives accuracy, compute as a share of always using Llama 3.3 70B, and in brackets the gain in points over randomly mixing fixed models at the same compute.
 
 <!-- sprout:start -->
-| Budget (share of always using 70B) | TF-IDF router |
-|---|---:|
-| 5% | 57.8% at 5% (+4.0) |
-| 10% | 66.9% at 10% (+0.1) |
-| 20% | 71.6% at 19% (+2.5) |
-| 30% | 74.7% at 28% (+3.6) |
-| 50% | 79.8% at 47% (+5.0) |
-| 75% | 83.8% at 73% (+4.4) |
+| Budget (share of always using 70B) | TF-IDF router | ModernBERT router |
+|---|---:|---:|
+| 5% | 57.8% at 5% (+4.0) | 59.8% at 5% (+6.4) |
+| 10% | 66.9% at 10% (+0.1) | 68.0% at 10% (+1.2) |
+| 20% | 71.6% at 19% (+2.5) | 72.0% at 18% (+3.3) |
+| 30% | 74.7% at 28% (+3.6) | 74.9% at 27% (+4.0) |
+| 50% | 79.8% at 47% (+5.0) | 79.4% at 45% (+5.0) |
+| 75% | 83.8% at 73% (+4.4) | 84.4% at 70% (+5.5) |
 <!-- sprout:end -->
 
 ## Why multi-agent runs fail

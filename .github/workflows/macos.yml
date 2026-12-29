@@ -1,0 +1,22 @@
+name: macos
+
+# kept off the push checks: GitHub's Mac runners are often busy, and a job that never gets one
+# is cancelled after 15 minutes and marks the commit as failed
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e ".[dev]"
+      - run: pytest -q

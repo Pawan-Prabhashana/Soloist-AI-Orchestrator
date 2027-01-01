@@ -154,7 +154,7 @@ pip install -e ".[plots]"
 soloist report             # rebuild every table, chart and the results page
 ```
 
-`soloist sprout --router modernbert` fine-tunes [ModernBERT](https://huggingface.co/answerdotai/ModernBERT-base) for the same job and needs `pip install -e ".[train]"` and a GPU. It has no published score yet: the router above is TF-IDF with linear models, and that is the number ModernBERT has to beat. The Kaggle notebook trains it.
+`soloist sprout --router modernbert` fine-tunes [ModernBERT](https://huggingface.co/answerdotai/ModernBERT-base) for the same job and needs `pip install -e ".[train]"` and a GPU. It scores higher than the default TF-IDF router at every budget in the [table above](#choosing-a-model) except 50%, where the two are within half a point. The Kaggle notebook trains it.
 
 MuSiQue and FRAMES loaders are included (`--families musique,frames`) but were not part of the published pilot. FRAMES also fetches Wikipedia articles and has not been run end to end yet.
 
